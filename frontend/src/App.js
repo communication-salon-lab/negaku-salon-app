@@ -4,6 +4,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import MainPage from './pages/MainPage';
 import AboutPage from './pages/AboutPage';
+import PrivacyPage from './pages/PrivacyPage';
 import LoginPage from './pages/LoginPage';
 import AdminDashboard from './pages/AdminDashboard';
 import ArticleDetailPage from './pages/ArticleDetailPage';
@@ -39,6 +40,7 @@ function App() {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<MainPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/articles" element={<ArticleListPage />} />
         <Route path="/articles/:id" element={<ArticleDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
