@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
+import Heatmap from "../components/Heatmap";
 
 const congestionImages = {
   level1: '/konzatu1.png', // 2人以下の場合の画像
@@ -105,11 +106,7 @@ const PeopleCount = () => {
               時限ごとの平均人数
             </h2>
             <div className="w-24 h-1 bg-gradient-to-r from-Olive to-GreenDark mx-auto rounded-full"></div>
-            <img
-              src="/heatmap20261028.png"
-              alt="時限ごとの平均人数"
-              className="w-[100vw] md:w-[70vw] mt-6 md:mt-8"
-            />
+            <Heatmap />
           </div>
           {/* <p>サロン1は、現在 {peopleCount} 人</p> */}
         </div>
