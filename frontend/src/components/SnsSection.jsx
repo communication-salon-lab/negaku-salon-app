@@ -1,13 +1,30 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { X_POST_URLS, TIKTOK_VIDEO_URLS } from '../constants/snsPosts';
+
+const X_WIDGET_SRC = 'https://platform.twitter.com/widgets.js';
+
+// X のウィジェットは twitter.com の URL を前提にしているので、x.com の URL を変換して渡す
+const toWidgetUrl = (url) => url.replace(/^https?:\/\/(www\.)?x\.com\//, 'https://twitter.com/');
+
+// TikTok の動画 URL から動画 ID を取り出す
+const TIKTOK_VIDEO_IDS = TIKTOK_VIDEO_URLS.map((url) => url.match(/\/video\/(\d+)/)?.[1]).filter(Boolean);
 
 const SnsSection = () => {
+  const xPostsRef = useRef(null);
+
   useEffect(() => {
-    // TikTokウィジェットスクリプトの読み込み
-    if (!document.querySelector('script[src="https://www.tiktok.com/embed.js"]')) {
-      const tiktokScript = document.createElement('script');
-      tiktokScript.src = 'https://www.tiktok.com/embed.js';
-      tiktokScript.async = true;
-      document.body.appendChild(tiktokScript);
+    // Xウィジェットスクリプトの読み込み
+    // 初回は読み込み完了時にページ内のポストを自動で描画する。
+    // ページ遷移で戻ってきたときはスクリプトが読み込み済みなので、明示的に描画し直す
+    if (X_POST_URLS.length === 0) return;
+    if (!document.querySelector(`script[src="${X_WIDGET_SRC}"]`)) {
+      const xScript = document.createElement('script');
+      xScript.src = X_WIDGET_SRC;
+      xScript.async = true;
+      xScript.charset = 'utf-8';
+      document.body.appendChild(xScript);
+    } else if (window.twttr?.widgets) {
+      window.twttr.widgets.load(xPostsRef.current);
     }
   }, []);
 
@@ -28,18 +45,18 @@ const SnsSection = () => {
           
           {/* X (Twitter) セクション */}
           <div className="group relative">
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 to-blue-600 rounded-2xl blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+            <div className="absolute -inset-1 bg-gradient-to-r from-gray-600 to-black rounded-2xl blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
             <div className="relative bg-white rounded-2xl shadow-large hover-lift p-6 h-full">
               {/* ヘッダー */}
-              <div className="flex items-center gap-3 mb-4 pb-4 border-b-2 border-blue-100">
-                <div className="p-2 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full">
+              <div className="flex items-center gap-3 mb-4 pb-4 border-b-2 border-gray-200">
+                <div className="p-2 bg-black rounded-full">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="24"
                     height="24"
                     viewBox="0 0 24 24"
                     className="fill-current text-white">
-                    <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path>
+                    <path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"></path>
                   </svg>
                 </div>
                 <div>
@@ -48,40 +65,38 @@ const SnsSection = () => {
                 </div>
               </div>
               
-              {/* Twitter埋め込み */}
-              <div className="overflow-hidden max-h-[500px]">
-                <div className="flex flex-col gap-4 p-4 bg-gray-50 rounded-lg">
-                  <a
-                    href="https://twitter.com/negaku_salon"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-4 bg-white rounded-lg hover:shadow-md transition-shadow"
-                  >
-                    <div className="p-2 bg-blue-500 rounded-full">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" className="fill-current text-white">
-                        <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path>
-                      </svg>
+              {/* X ポストの埋め込み（表示するポストは constants/snsPosts.js で指定。読み込めない場合は中のリンクが表示される） */}
+              {X_POST_URLS.length > 0 ? (
+                <div ref={xPostsRef} className="overflow-y-auto max-h-[480px] rounded-lg">
+                  {X_POST_URLS.map((url) => (
+                    <div key={url}>
+                      <blockquote
+                        className="twitter-tweet"
+                        data-lang="ja"
+                        data-dnt="true"
+                        data-conversation="none"
+                        data-align="center"
+                      >
+                        <a href={toWidgetUrl(url)}>Xでポストを見る</a>
+                      </blockquote>
                     </div>
-                    <div className="flex-1">
-                      <p className="font-bold text-gray-800">@negaku_salon</p>
-                      <p className="text-sm text-gray-500">Xで最新情報をチェック →</p>
-                    </div>
-                  </a>
-                  <div className="text-center py-8 text-gray-500">
-                    <p className="mb-4">最新のポストを見るには</p>
-                    <a
-                      href="https://twitter.com/negaku_salon"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 text-white rounded-full font-medium hover:bg-blue-600 transition-colors"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" className="fill-current">
-                        <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path>
-                      </svg>
-                      Xで開く
-                    </a>
-                  </div>
+                  ))}
                 </div>
+              ) : (
+                <p className="text-center text-gray-500 py-8">最新のポストはXでご覧ください</p>
+              )}
+              <div className="text-center mt-4">
+                <a
+                  href="https://x.com/negaku_salon"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-full font-medium hover:bg-gray-800 transition-colors"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" className="fill-current">
+                    <path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"></path>
+                  </svg>
+                  Xで開く
+                </a>
               </div>
             </div>
           </div>
@@ -148,27 +163,36 @@ const SnsSection = () => {
                 </div>
               </div>
               
-              {/* TikTok埋め込み */}
-              <div className="overflow-y-auto max-h-[500px] scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100">
-                <div className="flex justify-center">
-                  <blockquote 
-                    className="tiktok-embed" 
-                    cite="https://www.tiktok.com/@negaku_salon" 
-                    data-unique-id="negaku_salon" 
-                    data-embed-type="creator"
-                    style={{ maxWidth: '780px', minWidth: '288px' }}
-                  >
-                    <section>
-                      <a 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        href="https://www.tiktok.com/@negaku_salon?refer=creator_embed"
-                      >
-                        @negaku_salon
-                      </a>
-                    </section>
-                  </blockquote>
+              {/* TikTok 動画の埋め込み（表示する動画は constants/snsPosts.js で指定。TikTok 公式の埋め込みプレーヤーを使用） */}
+              {TIKTOK_VIDEO_IDS.length > 0 ? (
+                <div className="overflow-y-auto max-h-[480px] rounded-lg space-y-4">
+                  {TIKTOK_VIDEO_IDS.map((id) => (
+                    <iframe
+                      key={id}
+                      src={`https://www.tiktok.com/player/v1/${id}?description=1&music_info=1&rel=0`}
+                      title="TikTok動画"
+                      className="block w-full max-w-[325px] aspect-[9/16] mx-auto rounded-lg"
+                      allow="encrypted-media; fullscreen; picture-in-picture"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                  ))}
                 </div>
+              ) : (
+                <p className="text-center text-gray-500 py-8">最新の動画はTikTokでご覧ください</p>
+              )}
+              <div className="text-center mt-4">
+                <a
+                  href="https://www.tiktok.com/@negaku_salon"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-full font-medium hover:bg-gray-800 transition-colors"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" className="fill-current">
+                    <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+                  </svg>
+                  TikTokで開く
+                </a>
               </div>
             </div>
           </div>
@@ -179,13 +203,13 @@ const SnsSection = () => {
         <div className="mt-12 text-center">
           <div className="inline-flex flex-wrap justify-center gap-4 p-6 bg-white rounded-2xl shadow-large">
             <a
-              href="https://twitter.com/negaku_salon"
+              href="https://x.com/negaku_salon"
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-400 to-blue-600 text-white rounded-xl font-medium shadow-medium hover:shadow-glow transition-all duration-300 hover:scale-105"
+              className="group flex items-center gap-2 px-6 py-3 bg-black text-white rounded-xl font-medium shadow-medium hover:shadow-glow transition-all duration-300 hover:scale-105"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" className="fill-current">
-                <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path>
+                <path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"></path>
               </svg>
               <span>フォロー</span>
             </a>
